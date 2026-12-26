@@ -1,5 +1,5 @@
 // Checks that the public relays accept what the board sends: connect, retained messages of
-// different sizes, and delivery to a second connection. Usage: node scripts/probe-relays.mjs
+// different sizes, and delivery to a second connection. Usage: node scripts/probe-relays.mjs [more relay urls]
 import { Mqtt } from '../src/core/mqtt.ts';
 import { RELAYS } from '../src/core/relays.ts';
 
@@ -10,7 +10,8 @@ const open = (url, message = () => {}) => new Promise((ok, no) => {
 const within = (p, ms, what) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout ' + what)), ms))]);
 
 let good = 0;
-for (const { url } of RELAYS) {
+const extra = process.argv.slice(2).map((url) => ({ url }));
+for (const { url } of [...RELAYS, ...extra]) {
   const root = 'cb1/probe' + rnd();
   try {
     let t = Date.now();
@@ -48,5 +49,5 @@ for (const { url } of RELAYS) {
     good++;
   } catch (e) { console.log(url, 'FAILED', e.message); }
 }
-console.log(good, 'of', RELAYS.length, 'relays work');
+console.log(good, 'of', RELAYS.length + extra.length, 'relays work');
 process.exit(good ? 0 : 1);
