@@ -1,17 +1,27 @@
-import type { ReactNode } from 'react';
-import { cardTitle, KIND_PLURAL, KINDS, type Kind } from '../core/model.ts';
+import { useEffect, useState, type ReactNode } from 'react';
+import { cardTitle, KIND_NAME, KIND_PLURAL, KINDS, type Kind } from '../core/model.ts';
+import { CARD_W } from '../core/layout.ts';
 import type { Moment } from '../core/timeline.ts';
-import { Thumb } from '../shared/board.tsx';
+import { MiniCard, Thumb } from '../shared/board.tsx';
 import { useSnap } from '../shared/hooks.ts';
-import { CardRow, timeText } from './card.tsx';
+import { timeText } from './card.tsx';
 import { Icon } from './icons.tsx';
 
+/** How large the cards are for two of them, or three on a wide screen, to fill a row. */
+function useScale(): number {
+  const get = () => { const w = Math.min(innerWidth - 32, 640), n = w > 480 ? 3 : 2; return (w - 14 * (n - 1)) / n / CARD_W; };
+  const [k, set] = useState(get);
+  useEffect(() => { const f = () => set(get()); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []);
+  return k;
+}
+
 export function CardList({ onCard, onAdd }: { onCard: (id: string) => void; onAdd: (k: Kind) => void }): ReactNode {
-  const s = useSnap();
+  const s = useSnap(), k = useScale();
   return <div className="page">
-    {KINDS.map((k) => { const list = s.cards.filter((c) => c.kind === k); return <section key={k} className="group">
-      <header><h2>{KIND_PLURAL[k]}</h2>{list.length > 0 && <span>{list.length}</span>}<button className="round" aria-label={'Lägg till ' + KIND_PLURAL[k].toLowerCase()} onClick={() => onAdd(k)}><Icon n="plus" /></button></header>
-      {list.map((c) => <CardRow key={c.id} card={c} n={s.nums[c.id]} onOpen={() => onCard(c.id)} warn={s.clashes.some((x) => x.person === c.id)} />)}
+    {KINDS.map((kind) => { const list = s.cards.filter((c) => c.kind === kind); return <section key={kind} className={'group k-' + kind}>
+      <header><h2>{KIND_PLURAL[kind]}</h2>{list.length > 1 && <span>{list.length}</span>}<button className="round add" aria-label={'Lägg till ' + KIND_PLURAL[kind].toLowerCase()} onClick={() => onAdd(kind)}><Icon n="plus" /></button></header>
+      {list.length > 0 && <div className="wallgrid">{list.map((c) => <button key={c.id} className="cardbtn" aria-label={`${KIND_NAME[kind]}: ${cardTitle(c)}`} onClick={() => onCard(c.id)}>
+        <MiniCard card={c} n={s.nums[c.id]} scale={k} />{s.clashes.some((x) => x.person === c.id) && <span className="alarm"><Icon n="warn" /></span>}</button>)}</div>}
     </section>; })}
   </div>;
 }

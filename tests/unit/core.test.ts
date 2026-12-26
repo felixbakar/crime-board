@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Clock, merge, parseEnt, stamp, type Ent } from '../../src/core/doc.ts';
-import { arrange, bounds, CARD_H, CARD_W, curve, freeSpot, type Pt } from '../../src/core/layout.ts';
+import { arrange, bounds, CARD_H, CARD_W, CELL_H, CELL_W, curve, freeSpot, type Pt } from '../../src/core/layout.ts';
 import { clueNumbers, threadId, toCard, type Card, type Kind } from '../../src/core/model.ts';
 import { clashes, clock, moments, parseClock, span } from '../../src/core/timeline.ts';
 import { encodePublish, encodeSubscribe, Reader } from '../../src/core/mqtt.ts';
@@ -92,11 +92,11 @@ test('a thread label avoids the cards when it can', () => {
 });
 
 test('threads go around other cards and stay on the board', () => {
-  const at = (i: number, j: number) => ({ x: i * 332, y: j * 362 });
+  const at = (i: number, j: number) => ({ x: i * CELL_W, y: j * CELL_H });
   const all = [0, 1, 2].flatMap((j) => [0, 1, 2, 3, 4].map((i) => at(i, j)));
   for (const a of all) for (const b of all) if (a !== b) {
     const n = curve(a, b, all).d.match(/-?[\d.]+/g)!.map(Number), y = (t: number) => (1 - t) ** 2 * n[1] + 2 * t * (1 - t) * n[3] + t * t * n[5];
-    for (let t = 0; t <= 1; t += 0.05) assert.ok(y(t) > -CARD_H / 2 - 45 && y(t) < 724 + CARD_H / 2 + 45, `${n}`);
+    for (let t = 0; t <= 1; t += 0.05) assert.ok(y(t) > -CARD_H / 2 - 45 && y(t) < 2 * CELL_H + CARD_H / 2 + 45, `${n}`);
   }
 });
 

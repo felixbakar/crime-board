@@ -13,7 +13,7 @@ rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist');
 cpSync('public', 'dist', { recursive: true });
 
-const common = { bundle: true, minify: true, outdir: 'dist', entryNames: '[name]-[hash]', assetNames: '[name]-[hash]', metafile: true, logLevel: 'warning', legalComments: 'none', jsx: 'automatic', loader: { '.woff': 'file' }, define: { 'process.env.NODE_ENV': '"production"', __VERSION__: JSON.stringify(version) } };
+const common = { bundle: true, minify: true, outdir: 'dist', entryNames: '[name]-[hash]', assetNames: '[name]-[hash]', metafile: true, logLevel: 'warning', legalComments: 'none', jsx: 'automatic', loader: { '.woff': 'file', '.png': 'file' }, define: { 'process.env.NODE_ENV': '"production"', __VERSION__: JSON.stringify(version) } };
 const phone = await build({ ...common, entryPoints: { app: 'src/main.tsx' }, format: 'esm', target: ['safari15.4', 'chrome100', 'firefox100'] });
 // Tvs run browsers that are years behind: LG from 2018 has Chrome 53, Samsung Chrome 56.
 // Destructuring works in all of them; esbuild is stricter because of a corner case in old Safari.

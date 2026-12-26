@@ -3,14 +3,15 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './icons.tsx';
 
-export function Sheet({ title, onClose, children, foot, tall }: { title: string; onClose: () => void; children: ReactNode; foot?: ReactNode; tall?: boolean }): ReactNode {
+export function Sheet({ title, onClose, children, foot, tall, hero }: { title: string; onClose: () => void; children: ReactNode; foot?: ReactNode; tall?: boolean; hero?: ReactNode }): ReactNode {
   const ref = useRef<HTMLDialogElement | null>(null);
   useEffect(() => { const d = ref.current; if (d && !d.open) d.showModal(); }, []);
   return <dialog ref={ref} className={'sheet' + (tall ? ' tall' : '')} aria-label={title} onCancel={(e: Event) => { e.preventDefault(); onClose(); }}
     onClick={(e: MouseEvent) => { if (e.target === ref.current) onClose(); }}>
     <div className="inner">
-      <header><h2>{title}</h2><button className="round" aria-label="Stäng" onClick={onClose}><Icon n="close" /></button></header>
-      <div className="body">{children}</div>
+      {!hero && <header><h2>{title}</h2><button className="round" aria-label="Stäng" onClick={onClose}><Icon n="close" /></button></header>}
+      <div className="body">{hero}{children}</div>
+      {hero && <button className="round float" aria-label="Stäng" onClick={onClose}><Icon n="close" /></button>}
       {foot && <footer>{foot}</footer>}
     </div>
   </dialog>;

@@ -46,7 +46,7 @@ export const tests = [
     await pairTv(a, tv, url);
     await card(tv, 'Greve Ekskär').waitFor();
     await tv.locator('.strip', { hasText: '21:40' }).waitFor();
-    assert.match(await card(tv, 'Greve Ekskär').innerText(), /Död 21:40, förgiftad/);
+    assert.match(await card(tv, 'Greve Ekskär').innerText(), /21:40\s*förgiftad/);
 
     await b.goto(await invite(a));
     assert.ok(!(await b.evaluate(() => location.href)).includes('join'), 'the secret stays in the address');
@@ -82,7 +82,7 @@ export const tests = [
     assert.ok(blue > 150 && r < 90, `left part of the cut-out is ${r}, ${blue}`);
     assert.equal(await card(tv, 'Karta').locator('.marker').innerText(), '1');
     await tab(a, 'Kort');
-    await a.locator('.cardrow', { hasText: 'Karta' }).click();
+    await a.locator('.cardbtn', { hasText: 'Karta' }).click();
     await btn(sheet(a), 'Visa på tv:n').click();
     const whole = tv.locator('.focus .photo img');
     await whole.waitFor();
@@ -139,11 +139,11 @@ export const tests = [
   ['the killer is revealed on the tv, and it can be taken back', async ({ device, url }) => {
     const p = await device('phone'), tv = await device('tv');
     await start(p, url); await add(p, 'Misstänkt', { Namn: 'Betjänten' }); await pairTv(p, tv, url);
-    await tab(p, 'Kort'); await p.locator('.cardrow', { hasText: 'Betjänten' }).click();
+    await tab(p, 'Kort'); await p.locator('.cardbtn', { hasText: 'Betjänten' }).click();
     await btn(sheet(p), 'Peka ut som mördaren').click(); await btn(sheet(p), 'Avslöja på tv:n').click();
     await tv.locator('.reveal', { hasText: 'Betjänten' }).waitFor();
     await sheet(p).getByRole('radio', { name: 'Avskriven' }).click();
-    await tv.locator('.card .stamp').waitFor();
+    await tv.locator('.card .is-cleared .mark').first().waitFor();
   }],
 
   ['everything survives a reload, also without the relays, and catches up afterwards', async ({ device, net, url }) => {
@@ -199,6 +199,17 @@ export const tests = [
     await sheet(p).getByText('Version 99.0.0').waitFor();
   }, { sw: true, expect: ['WebSocket'] }],
 
+  ['every kind of card is visible on the tv, whatever it says', async ({ device, url }) => {
+    const p = await device('phone'), tv = await device('tv');
+    await p.goto(url); await p.getByText('Prova med ett exempelfall').click(); await pairTv(p, tv, url);
+    await tv.locator('.card').nth(11).waitFor(); await tv.waitForTimeout(600);
+    const bad = await tv.evaluate(() => [...document.querySelectorAll('.card')].filter((c) => {
+      const r = c.getBoundingClientRect(), hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height * 0.86), f = c.firstElementChild.getBoundingClientRect();
+      return !hit || !c.contains(hit) || Math.abs(f.width - r.width) > 24 || r.x < 0 || r.right > innerWidth || r.y < 0 || r.bottom > innerHeight;
+    }).map((c) => c.innerText));
+    assert.deepEqual(bad, []);
+  }],
+
   ['no screen is wider than a small phone', async ({ device, url }) => {
     const p = await device('phone', { viewport: { width: 320, height: 568 } });
     await p.goto(url); await p.getByText('Prova med ett exempelfall').click();
@@ -206,6 +217,6 @@ export const tests = [
     for (const t of ['Kort', 'Tider', 'Tv']) { await tab(p, t); await fits(t); }
     await btn(p, 'Lägg till').click(); await fits('add');
     await sheet(p).locator('.kind', { hasText: 'Tidpunkt' }).click(); await fits('event'); await btn(sheet(p), 'Stäng').click();
-    await tab(p, 'Kort'); await p.locator('.cardrow', { hasText: 'Vera' }).click(); await fits('card'); await btn(sheet(p), 'Ändra').click(); await fits('form');
+    await tab(p, 'Kort'); await p.locator('.cardbtn', { hasText: 'Vera' }).click(); await fits('card'); await btn(sheet(p), 'Ändra').click(); await fits('form');
   }],
 ];

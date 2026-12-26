@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- Every kind of card has its own look: a black frame with the time of death for the victim, a lineup photo for suspects, a speech bubble for witnesses, a sealed evidence bag for clues, a piece of map for places and a sticky note for notes.
+- The main suspect is circled in red pen and a cleared one is crossed out, on the board, in the list and on the tv.
+- The list of cards shows the cards themselves, two in a row. A card opens with a large photo, and the add menu shows what each kind looks like.
+- Felt wall with a lamp over it, a calmer time strip and framed photos in the close-up on the tv.
+
 ## 1.0.1
 
 - Threads no longer swing out over the time strip on the tv.

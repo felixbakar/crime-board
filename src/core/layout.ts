@@ -4,8 +4,8 @@ import type { Card, Kind, Thread } from './model.ts';
 
 export const CARD_W = 240;
 export const CARD_H = 300;
-export const CELL_W = 332;
-export const CELL_H = 362;
+export const CELL_W = 322;
+export const CELL_H = 348;
 /** The board is shown on a tv above a time strip, so it grows more to the sides than up and down. */
 const WIDE = 2.1;
 

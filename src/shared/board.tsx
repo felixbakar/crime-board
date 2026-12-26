@@ -1,25 +1,19 @@
 // The board itself: cards, pins and threads. The phones and the tv draw it with the same code.
 import type { ReactNode } from 'react';
 import { CARD_H, CARD_W, curve, pin, type Pt } from '../core/layout.ts';
-import { cardTitle, isPerson, KIND_NAME, type Card, type Thread } from '../core/model.ts';
+import { cardTitle, KIND_NAME, type Card, type Thread } from '../core/model.ts';
 import { clock } from '../core/timeline.ts';
+import { Mark, Stand } from './art.tsx';
 import { useThumb } from './hooks.ts';
+
+export { Stand };
 
 export const PHOTO_W = 220;
 export const PHOTO_H = 184;
 
-/** What stands in for a photo that has not been taken. */
-export function Stand({ kind }: { kind: Card['kind'] }): ReactNode {
-  return <svg className="stand" viewBox="0 0 220 184" aria-hidden="true">
-    {isPerson(kind) ? <><circle cx="110" cy="74" r="36" /><path d="M38 184c4-46 34-66 72-66s68 20 72 66z" /></>
-      : kind === 'place' ? <path d="M110 36 44 92h16v62h36v-38h28v38h36V92h16z" />
-        : <path d="M98 38a44 44 0 1 0 25 80l33 33 13-13-33-33a44 44 0 0 0-38-67zm0 17a27 27 0 1 1 0 54 27 27 0 0 1 0-54z" fillRule="evenodd" />}
-  </svg>;
-}
-
-export function Thumb({ card, w = PHOTO_W * 1.5, h = PHOTO_H * 1.5 }: { card: Card; w?: number; h?: number }): ReactNode {
+export function Thumb({ card, w = PHOTO_W * 1.5, h = PHOTO_H * 1.5, mark }: { card: Card; w?: number; h?: number; mark?: boolean }): ReactNode {
   const url = useThumb(card.photo, card.crop, w, h);
-  return <span className={'ph' + (url ? '' : ' empty')}>{url ? <img src={url} alt="" draggable={false} /> : <Stand kind={card.kind} />}</span>;
+  return <span className={'ph' + (url ? '' : ' empty') + (card.status ? ' is-' + card.status : '')}>{url ? <img src={url} alt="" draggable={false} /> : <Stand kind={card.kind} id={card.id} />}{mark && <Mark status={card.status} />}</span>;
 }
 
 /** The yellow numbered markers put next to finds at a scene. */
@@ -32,19 +26,30 @@ export const deathLine = (c: Card): string => [c.t !== null ? 'Död ' + clock(c.
 /** A small, steady tilt per card, as if pinned up by hand. */
 const tilt = (id: string): number => { let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 997; return ((h % 7) - 3) * 0.45; };
 
-export function CardFace({ card, n }: { card: Card; n?: number }): ReactNode {
-  const c = card;
-  if (c.kind === 'note' && !c.photo) return <span className="face note"><span className="write">{c.name && <b>{c.name}</b>}{c.desc}</span></span>;
-  const sub = c.kind === 'victim' ? deathLine(c) || c.role : isPerson(c.kind) ? c.role || (c.kind === 'witness' ? c.desc : '') : c.desc;
-  return <span className={'face' + (c.status ? ' is-' + c.status : '')}>
-    <Thumb card={c} />
-    <b className="tape">{cardTitle(c)}</b>
-    <span className="sub">{sub || KIND_NAME[c.kind]}</span>
-    {c.kind === 'clue' && n ? <Marker n={n} /> : null}
-    {c.status === 'cleared' && <span className="stamp">Avskriven</span>}
-    {c.status === 'main' && <span className="flag">Huvudmisstänkt</span>}
-    {c.status === 'killer' && <span className="flag">Mördaren</span>}
-  </span>;
+export const STATUS_NAME: { [k: string]: string } = { main: 'Huvudmisstänkt', cleared: 'Avskriven', killer: 'Mördaren' };
+
+/** Every kind is its own thing from an investigation, so it can be told apart from the sofa. */
+export function CardFace({ card: c, n }: { card: Card; n?: number }): ReactNode {
+  const name = <b className="name">{cardTitle(c)}</b>;
+  switch (c.kind) {
+    // The victim: black frame, colourless photo, and the time of death larger than anything else.
+    case 'victim': return <span className="face victim"><Thumb card={c} />
+      <span className="died">{c.t !== null ? <b>{clock(c.t)}</b> : <b className="word">Död</b>}<i>{c.cause}</i></span>{name}<span className="sub">{c.role}</span></span>;
+    case 'suspect': return <span className={'face suspect' + (c.status ? ' is-' + c.status : '')}><Thumb card={c} mark />
+      {name}<span className="sub">{STATUS_NAME[c.status] || c.role || c.motive || 'Misstänkt'}</span></span>;
+    // What a witness says matters more than what they look like.
+    case 'witness': return <span className={'face witness' + (c.desc ? ' says' : '')}><Thumb card={c} />
+      {c.desc && <span className="bubble"><i>{c.desc}</i></span>}{name}<span className="sub">{c.role || 'Vittne'}</span></span>;
+    case 'clue': return <span className="face clue"><i className="zip" /><Thumb card={c} />
+      <span className="label">{name}<span className="sub">{c.desc}</span></span>{n ? <Marker n={n} /> : null}</span>;
+    case 'place': return <span className="face place"><Thumb card={c} />{name}<span className="sub">{c.desc || 'Plats'}</span></span>;
+    default: return <span className="face note">{c.photo && <Thumb card={c} />}<span className="write">{c.name && <b>{c.name}</b>}{c.desc}</span><i className="fold" /></span>;
+  }
+}
+
+/** The same card, smaller, for lists and menus. */
+export function MiniCard({ card, n, scale }: { card: Card; n?: number; scale: number }): ReactNode {
+  return <span className={'minicard k-' + card.kind} style={{ width: CARD_W * scale + 'px', height: CARD_H * scale + 'px' }}><span style={{ width: CARD_W + 'px', height: CARD_H + 'px', transform: `scale(${scale})` }}><CardFace card={card} n={n} /></span></span>;
 }
 
 interface Props {

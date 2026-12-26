@@ -4,22 +4,19 @@ import { cardTitle, COLOURS, isPerson, KIND_NAME, KINDS, type Card, type Colour,
 import { clock, parseClock } from '../core/timeline.ts';
 import * as act from '../data/actions.ts';
 import { store } from '../data/store.ts';
-import { Stand, Marker } from '../shared/board.tsx';
+import { MiniCard } from '../shared/board.tsx';
 import { useSnap } from '../shared/hooks.ts';
+import { Icon } from './icons.tsx';
 import { PhotoField } from './photo.tsx';
 import { Chips, Field, Segments, Sheet, toast } from './shell.tsx';
 
-const WHAT: { [k in Kind]: string } = {
-  victim: 'Vem har dött, när och hur?', suspect: 'Motiv, alibi och relation', witness: 'Vad säger hen?', clue: 'Får ett eget nummer', place: 'Rum, hus eller adress', note: 'En tanke eller fråga',
-};
+const blank = (kind: Kind): Card => ({ id: 'k' + kind, kind, name: KIND_NAME[kind], role: kind === 'suspect' ? 'Motiv och alibi' : kind === 'witness' ? 'Vad säger hen?' : '', desc: kind === 'witness' ? 'Jag hörde steg' : kind === 'note' ? 'Vad undrar ni?' : kind === 'place' ? 'Rum eller hus' : kind === 'clue' ? 'Bevis med nummer' : '', motive: '', alibi: '', cause: '', place: '', day: 1, t: kind === 'victim' ? 1300 : null, status: '', photo: '', crop: null, x: 0, y: 0, num: 0, by: '', at: 0 });
 
 export function AddSheet({ onClose, onPick }: { onClose: () => void; onPick: (k: Kind | 'event') => void }): ReactNode {
   return <Sheet title="Lägg till" onClose={onClose}>
     <div className="kinds">
-      {KINDS.map((k) => <button key={k} className={'kind k-' + k} onClick={() => onPick(k)}>
-        <span className="mini">{k === 'clue' ? <Marker n={1} /> : k === 'note' ? <i className="lines" /> : <Stand kind={k} />}</span><b>{KIND_NAME[k]}</b><small>{WHAT[k]}</small>
-      </button>)}
-      <button className="kind k-time" onClick={() => onPick('event')}><span className="mini"><b>21:40</b></span><b>Tidpunkt</b><small>Något som hände vid en viss tid</small></button>
+      {KINDS.map((k) => <button key={k} className="kind" onClick={() => onPick(k)}><MiniCard card={blank(k)} n={1} scale={0.38} /><b>{KIND_NAME[k]}</b></button>)}
+      <button className="kind time" onClick={() => onPick('event')}><Icon n="time" /><span><b>Tidpunkt</b><small>Något som hände, och vilka som var med</small></span></button>
     </div>
   </Sheet>;
 }

@@ -99,7 +99,7 @@ function useFresh(): { [id: string]: boolean } {
 
 function Board(): ReactNode {
   const s = useSnap(), fresh = useFresh(), strip = s.moments.some((m) => m.t !== null);
-  const top = 96, area = { w: W - 72, h: H - top - (strip ? 178 : 24) };
+  const top = 88, area = { w: W - 72, h: H - top - (strip ? 172 : 24) };
   const b = bounds(s.cards, 22), k = Math.min(1.35, area.w / b.w, area.h / b.h);
   const x = W / 2 - (b.x + b.w / 2) * k, y = top + area.h / 2 - (b.y + b.h / 2) * k;
   return <div className="wall"><Head />
@@ -116,11 +116,11 @@ function Strip(): ReactNode {
   const death = all.map((m) => m.death).indexOf(true);
   const from = Math.max(0, Math.min(all.length - COLS, death < 0 ? all.length - COLS : death - 4)), list = all.slice(from, from + COLS), after = all.length - from - list.length;
   const days = all.some((m) => m.day !== all[0].day);
-  return <div className="strip">
+  return <div className="strip"><div className="in">
     {list.map((m, i) => <div key={m.id} className={'at' + (m.death ? ' death' : '')} style={{ left: (i * 100) / list.length + '%', width: 100 / list.length + '%' }}>
       <b>{days ? `Dag ${m.day} ` : ''}{clock(m.t!)}</b><p>{line(m, s.byId)}</p></div>)}
     {from > 0 && <span className="more first">{from} tidigare</span>}{after > 0 && <span className="more">{after} senare</span>}
-  </div>;
+  </div></div>;
 }
 /** First names are enough along the bottom, but "Dr" or "Fru" alone says nothing. */
 function shortName(n: string): string {
@@ -141,7 +141,7 @@ function Suspects(): ReactNode {
     {!list.length ? <div className="waiting"><h1>Inga misstänkta än</h1><p>Lägg till dem i mobilen.</p></div> : <div className="table">
       <div className="cols"><span className="c1">Misstänkt</span><span className="c2">Motiv</span><span className="c3">Alibi</span></div>
       {list.map((c) => <div key={c.id} className={'trow' + (c.status ? ' is-' + c.status : '') + (h < 150 ? ' low' : '')} style={{ height: h - 10 + 'px' }}>
-        <span className="c1"><span className="pic" style={{ width: (h - 10) * 1.2 + 'px' }}><Thumb card={c} /></span><span className="nm"><b>{cardTitle(c)}</b><small>{c.status === 'main' ? 'Huvudmisstänkt' : c.status === 'cleared' ? 'Avskriven' : c.status === 'killer' ? 'Mördaren' : c.role}</small></span></span>
+        <span className="c1"><span className="pic" style={{ width: (h - 10) * 1.2 + 'px' }}><Thumb card={c} mark /></span><span className="nm"><b>{cardTitle(c)}</b><small>{c.status === 'main' ? 'Huvudmisstänkt' : c.status === 'cleared' ? 'Avskriven' : c.status === 'killer' ? 'Mördaren' : c.role}</small></span></span>
         <span className="c2"><span>{c.motive || 'Okänt'}</span></span><span className="c3"><span>{c.alibi || 'Okänt'}</span>{s.clashes.some((x) => x.person === c.id) && <b className="warn">Krockar i tidslinjen</b>}</span>
       </div>)}
     </div>}
@@ -204,7 +204,7 @@ function Focus({ card: c }: { card: Card }): ReactNode {
   return <div className={'focus k-' + c.kind + (pic ? '' : ' nopic')}>
     {pic && <div className="photo">{url ? <img src={url} alt="" /> : <Thumb card={c} />}{c.kind === 'clue' && <Marker n={s.nums[c.id]} />}</div>}
     <div className={'text' + (long > 420 ? ' long' : '')}>
-      <span className="kindtag">{c.status === 'main' ? 'Huvudmisstänkt' : c.status === 'cleared' ? 'Avskriven' : c.status === 'killer' ? 'Mördaren' : KIND_NAME[c.kind]}</span>
+      <span className={'kindtag' + (c.status === 'main' || c.status === 'killer' ? ' hot' : '')}>{c.status === 'main' ? 'Huvudmisstänkt' : c.status === 'cleared' ? 'Avskriven' : c.status === 'killer' ? 'Mördaren' : KIND_NAME[c.kind]}</span>
       <h1>{cardTitle(c)}</h1>
       {c.kind === 'victim' && deathLine(c) && <p className="lead">{deathLine(c)}</p>}{c.role && <p className="lead">{c.role}</p>}
       {facts.filter((f) => f[1]).map(([a, b], i) => <div key={i} className="fact">{a && <b>{a}</b>}<p>{b}</p></div>)}
@@ -215,5 +215,5 @@ function Focus({ card: c }: { card: Card }): ReactNode {
 
 function Reveal({ card: c }: { card: Card }): ReactNode {
   const box = useRef<HTMLDivElement | null>(null);
-  return <div className="reveal" ref={box}><div className="print"><Thumb card={c} w={880} h={736} /></div><div className="says"><p>Mördaren är</p><h1>{cardTitle(c)}</h1>{c.motive && <p className="why">{c.motive}</p>}</div></div>;
+  return <div className="reveal" ref={box}><div className="print"><Thumb card={c} w={880} h={736} /></div><div className="verdict"><p>Mördaren är</p><h1>{cardTitle(c)}</h1>{c.motive && <p className="why">{c.motive}</p>}</div></div>;
 }

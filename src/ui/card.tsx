@@ -22,21 +22,22 @@ export function CardSheet({ id, onClose, onEdit, onEvent }: { id: string; onClos
   const threads = s.threads.filter((t) => t.a === id || t.b === id), mine = s.moments.filter((m) => !m.death && m.who.indexOf(id) >= 0);
   const said = s.events.filter((e) => e.src === id), clash = s.clashes.filter((x) => x.person === id), onTv = s.room.focus === id;
   const linked = threads.map((t) => (t.a === id ? t.b : t.a));
-  return <Sheet title={cardTitle(c)} onClose={onClose} tall foot={<>
+  const hero = <div className={'hero k-' + c.kind}>
+    {c.photo ? <button className="pic" onClick={() => setView('photo')} aria-label="Visa hela fotot"><Thumb card={c} w={880} h={736} mark /></button> : c.kind !== 'note' && <span className="pic"><Thumb card={c} mark /></span>}
+    {c.kind === 'clue' && <Marker n={s.nums[c.id]} />}
+    <div className="band"><h2>{cardTitle(c)}</h2><p>{(c.kind === 'victim' && deathLine(c)) || c.role || KIND_NAME[c.kind]}</p>{c.kind === 'victim' && deathLine(c) && c.role && <p>{c.role}</p>}</div>
+  </div>;
+  return <Sheet title={cardTitle(c)} onClose={onClose} tall hero={hero} foot={<>
     <button className="btn main" onClick={() => { act.tvFocus(onTv ? '' : id); toast(onTv ? 'Tv:n visar tavlan igen' : 'Visas stort på tv:n'); }}><Icon n="tv" /><span>{onTv ? 'Sluta visa på tv:n' : 'Visa på tv:n'}</span></button>
     <button className="btn quiet" onClick={() => onEdit(c)}><Icon n="edit" /><span>Ändra</span></button>
   </>}>
-    <div className={'hero k-' + c.kind}>
-      {c.photo ? <button className="print" onClick={() => setView('photo')} aria-label="Visa hela fotot"><Thumb card={c} w={440} h={368} /></button> : c.kind !== 'note' && <span className="print"><Thumb card={c} /></span>}
-      <div><span className="kindtag">{KIND_NAME[c.kind]}{c.kind === 'clue' && <> nummer {s.nums[c.id]}</>}</span>{c.kind === 'victim' && deathLine(c) && <p className="death">{deathLine(c)}</p>}{c.role && <p>{c.role}</p>}{c.by && <p className="by">Upplagt av {c.by}</p>}</div>
-    </div>
     {c.kind === 'suspect' && <StatusPicker card={c} />}
-    <dl><Fact label="Motiv" text={c.motive} /><Fact label="Alibi" text={c.alibi} /><Fact label="Plats" text={c.place} /><Fact label={c.kind === 'witness' ? 'Har sett eller hört' : 'Beskrivning'} text={c.desc} /></dl>
+    <dl><Fact label="Motiv" text={c.motive} /><Fact label="Alibi" text={c.alibi} /><Fact label="Plats" text={c.place} /><Fact label={c.kind === 'witness' ? 'Har sett eller hört' : 'Beskrivning'} text={c.kind === 'note' && !c.name && cardTitle(c) === c.desc ? '' : c.desc} /></dl>
 
     {clash.map((x, i) => <p key={i} className="clash"><Icon n="warn" /><span>Kan inte vara på två ställen: {x.a.place} {timeText(x.a)} och {x.b.place} {timeText(x.b)}.</span></p>)}
 
     <section><h3>Trådar</h3>
-      {threads.map((t) => { const o = s.byId[t.a === id ? t.b : t.a]; return <button key={t.id} className="line" onClick={() => setThread(t.id)}><i className={'bead c-' + t.colour} /><span><b>{cardTitle(o)}</b>{t.label && <small>{t.label}</small>}</span></button>; })}
+      {threads.map((t) => { const o = s.byId[t.a === id ? t.b : t.a]; return <button key={t.id} className="line person" onClick={() => setThread(t.id)}><i className={'cord c-' + t.colour} /><Thumb card={o} w={165} h={138} /><span><b>{cardTitle(o)}</b>{t.label && <small>{t.label}</small>}</span></button>; })}
       {s.cards.length > 1 && <button className="btn quiet" onClick={() => setView('pick')}><Icon n="thread" /><span>Dra en tråd till ett annat kort</span></button>}
     </section>
     {isPerson(c.kind) && <section><h3>Tider</h3>
@@ -46,6 +47,7 @@ export function CardSheet({ id, onClose, onEdit, onEvent }: { id: string; onClos
     {said.length > 0 && <section><h3>Har berättat</h3>{said.map((m) => <button key={m.id} className="line" onClick={() => onEvent(m.id)}><time>{timeText(m)}</time><span><b>{m.text || m.place}</b></span></button>)}</section>}
     <section className="last">
       {c.kind === 'suspect' && <button className="btn quiet" onClick={() => setView('accuse')}>Peka ut som mördaren</button>}
+      {c.by && <p className="by">Upplagt av {c.by}</p>}
       <button className="btn danger" onClick={() => { const undo = act.removeCard(id); toast(`${cardTitle(c)} är borttagen`, undo); onClose(); }}>Ta bort kortet</button>
     </section>
 
@@ -61,7 +63,7 @@ export function CardSheet({ id, onClose, onEdit, onEvent }: { id: string; onClos
 export function CardRow({ card: c, n, onOpen, warn }: { card: Card; n?: number; onOpen: () => void; warn?: boolean }): ReactNode {
   const sub = c.kind === 'victim' ? deathLine(c) || c.role : c.kind === 'suspect' ? (c.status === 'cleared' ? 'Avskriven' : c.status === 'main' ? 'Huvudmisstänkt' : c.status === 'killer' ? 'Mördaren' : c.role || c.motive) : c.role || (c.name ? c.desc : '');
   return <button className={'cardrow k-' + c.kind + (c.status ? ' is-' + c.status : '')} onClick={onOpen}>
-    <span className="pic">{c.kind === 'note' ? <i className="lines" /> : <Thumb card={c} w={165} h={138} />}{c.kind === 'clue' && n ? <Marker n={n} /> : null}</span>
+    <span className="pic">{c.kind === 'note' && !c.photo ? <i className="lines" /> : <Thumb card={c} w={165} h={138} mark />}{c.kind === 'clue' && n ? <Marker n={n} /> : null}</span>
     <span className="txt"><b>{cardTitle(c)}</b>{sub && <small>{sub}</small>}</span>{warn && <Icon n="warn" />}
   </button>;
 }

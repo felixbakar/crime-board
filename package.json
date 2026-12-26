@@ -1,6 +1,6 @@
 {
   "name": "crime-board",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "A shared crime board for murder mystery games: phones add, the tv shows. Static site for GitHub Pages.",
