@@ -1,0 +1,7 @@
+node_modules
+dist
+.claude
+shots
+.DS_Store
+# Backups hold private photos and must never end up in the repository
+crime-board-*.json

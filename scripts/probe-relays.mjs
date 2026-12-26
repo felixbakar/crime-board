@@ -10,7 +10,7 @@ const open = (url, message = () => {}) => new Promise((ok, no) => {
 const within = (p, ms, what) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout ' + what)), ms))]);
 
 let good = 0;
-for (const url of RELAYS) {
+for (const { url } of RELAYS) {
   const root = 'cb1/probe' + rnd();
   try {
     let t = Date.now();
