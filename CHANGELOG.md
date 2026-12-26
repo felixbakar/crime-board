@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- The start page shows what a board looks like, and tells when there is a new version.
+
 ## 1.1.0
 
 - Every kind of card has its own look: a black frame with the time of death for the victim, a lineup photo for suspects, a speech bubble for witnesses, a sealed evidence bag for clues, a piece of map for places and a sticky note for notes.

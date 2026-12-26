@@ -133,7 +133,9 @@ dl { margin: 0; display: grid; gap: 14px; } dl:empty { display: none; } dt { fon
 .toasts { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 96px); z-index: 20; pointer-events: none; }
 .toast { border-radius: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 520px; margin: 0 auto; padding: 6px 6px 6px 16px; min-height: 52px; background: var(--ink); color: #fff; pointer-events: auto; box-shadow: 0 8px 24px rgba(6, 26, 31, .45); } .toast button { min-height: 40px; padding: 0 14px; color: var(--yellow); }
 
-.start { height: 100%; overflow-y: auto; padding: calc(env(safe-area-inset-top) + 40px) 24px calc(env(safe-area-inset-bottom) + 32px); display: grid; gap: 16px; align-content: start; max-width: 520px; margin: 0 auto; } .start h1 { font-size: 46px; line-height: 1.02; }
+.start { height: 100%; overflow-y: auto; padding: calc(env(safe-area-inset-top) + 28px) 24px calc(env(safe-area-inset-bottom) + 32px); display: grid; gap: 16px; align-content: start; max-width: 520px; margin: 0 auto; } .start h1 { font-size: 46px; line-height: 1.02; }
+.startwall { position: relative; display: flex; justify-content: space-between; max-width: 342px; width: 100%; height: 160px; margin: 0 auto; } .startwall .minicard:nth-child(1) { transform: rotate(-4deg); } .startwall .minicard:nth-child(2) { transform: translateY(8px) rotate(2deg); } .startwall .minicard:nth-child(3) { transform: rotate(5deg); }
+.startwall > svg { position: absolute; left: 0; top: 0; width: 100%; overflow: visible; fill: none; stroke: var(--thread); stroke-width: 3; } .startwall > svg circle { fill: var(--red); stroke: #fff; stroke-width: 1.5; }
 .start .or { display: grid; gap: 8px; margin-top: 16px; }
 @media (max-width: 359px) { .segments { gap: 2px; } .segments button { font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

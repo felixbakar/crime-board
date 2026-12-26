@@ -5,10 +5,23 @@ import * as act from '../data/actions.ts';
 import { addDemo } from '../data/demo.ts';
 import { waitForPairing } from '../data/pair.ts';
 import { store } from '../data/store.ts';
+import type { Card } from '../core/model.ts';
+import { MiniCard } from '../shared/board.tsx';
 import { Field } from './shell.tsx';
 
 /** The secret in an invite link, wherever it was pasted from. */
 export const secretIn = (s: string): string => { const m = /join=([a-z2-9]{24})\b/.exec(s); return m && isSecret(m[1]) ? m[1] : ''; };
+
+const sample = (f: Partial<Card>): Card => ({ id: 'start', kind: 'suspect', name: '', role: '', desc: '', motive: '', alibi: '', cause: '', place: '', day: 1, t: null, status: '', photo: '', crop: null, x: 0, y: 0, num: 0, by: '', at: 0, ...f });
+/** What the board looks like, before there is one. */
+function Wall(): ReactNode {
+  return <div className="startwall" aria-hidden="true">
+    <MiniCard scale={0.46} card={sample({ kind: 'victim', name: 'Greven', role: 'Godsägare', t: 1300, cause: 'förgiftad' })} />
+    <MiniCard scale={0.46} card={sample({ name: 'Hustrun', status: 'main' })} />
+    <MiniCard scale={0.46} n={1} card={sample({ kind: 'clue', name: 'Vinglaset', desc: 'Luktar mandel' })} />
+    <svg viewBox="0 0 342 160"><path d="M56 12Q110 44 171 20Q236 46 288 14" /><circle cx="56" cy="12" r="5" /><circle cx="171" cy="20" r="5" /><circle cx="288" cy="14" r="5" /></svg>
+  </div>;
+}
 
 export function Start({ invite, onDone }: { invite: string; onDone: () => void }): ReactNode {
   const [name, setName] = useState(store.name), [title, setTitle] = useState(''), [join, setJoin] = useState(false);
@@ -19,7 +32,7 @@ export function Start({ invite, onDone }: { invite: string; onDone: () => void }
     <button className="btn main" onClick={() => void enter(invite)}>Gå med</button></main>;
   if (join) return <Join name={name} setName={setName} onBack={() => setJoin(false)} onSecret={enter} />;
   const make = async (fill: () => void) => { await store.setIdentity({ secret: newSecret(), name: name.trim() }); fill(); onDone(); };
-  return <main className="start"><h1>Crime board</h1>
+  return <main className="start"><Wall /><h1>Crime board</h1>
     <p>Samla offer, misstänkta, ledtrådar och tider på en tavla. Den syns på tv:n medan ni spelar, och alla kan lägga in saker från sin egen mobil.</p>
     <Field label="Vad heter du?" value={name} onChange={setName} max={30} />
     <Field label="Vad heter fallet eller spelet?" value={title} onChange={setTitle} max={60} hint="Till exempel Mordet på herrgården" />

@@ -59,7 +59,7 @@ export function App(): ReactNode {
   useEffect(() => { if (asked.tv && s.secret) { push({ is: 'pair', code: asked.tv }); setAsked({ join: '', tv: '' }); } }, [asked, s.secret]);
 
   if (!s.ready) return null;
-  if (!s.secret) return <><Start invite={asked.join} onDone={() => setAsked({ join: '', tv: asked.tv })} /><Toasts depth={0} /></>;
+  if (!s.secret) return <><Update /><Start invite={asked.join} onDone={() => setAsked({ join: '', tv: asked.tv })} /><Toasts depth={0} /></>;
   const other = asked.join && asked.join !== s.secret;
   const key = (o: Open, i: number) => i + o.is + ('id' in o ? o.id : '');
   return <div className="app">
