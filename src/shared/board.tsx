@@ -58,7 +58,9 @@ export function BoardLayer({ cards, threads, nums, drag, picked, fresh, interact
   const at: { [id: string]: Pt } = {};
   for (const c of cards) at[c.id] = drag && drag.id === c.id ? drag : c;
   const all = cards.map((c) => at[c.id]);
-  const lines = threads.map((t) => ({ t, c: curve(at[t.a], at[t.b], all) }));
+  // Short threads have the least choice of where to put their label, so they go first.
+  const far = (t: Thread) => Math.abs(at[t.a].x - at[t.b].x) + Math.abs(at[t.a].y - at[t.b].y), labels: Pt[] = [];
+  const lines = threads.slice().sort((a, b) => far(a) - far(b) || (a.id < b.id ? -1 : 1)).map((t) => { const c = curve(at[t.a], at[t.b], all, labels); if (t.label) labels.push(c.mid); return { t, c }; });
   return <div className="layer">
     <svg className="threads" width="1" height="1" aria-hidden="true">
       {lines.map(({ t, c }) => <g key={t.id} className={'th c-' + t.colour}>

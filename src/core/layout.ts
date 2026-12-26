@@ -111,9 +111,12 @@ function edge(card: Pt, to: Pt): Pt {
 const over = (p: Pt, c: Pt, pad: number) => Math.abs(p.x - c.x) < CARD_W / 2 + pad && Math.abs(p.y - c.y) < CARD_H / 2 + pad;
 
 /** A thread between two cards, bent around the ones in between, and a place for its label. */
-export function curve(a: Pt, b: Pt, cards: Pt[]): Curve {
+export function curve(a: Pt, b: Pt, cards: Pt[], labels: Pt[] = []): Curve {
   const dx = b.x - a.x, dy = b.y - a.y, dist = Math.sqrt(dx * dx + dy * dy) || 1;
   const others = cards.filter((c) => c !== a && c !== b);
+  // Outside the board there is a title above and a time strip below.
+  let top = Infinity, bottom = -Infinity;
+  for (const c of cards) { top = Math.min(top, c.y - CARD_H / 2 - 30); bottom = Math.max(bottom, c.y + CARD_H / 2 + 30); }
   let best: { p: Pt; q: Pt; c: Pt } | null = null, low = Infinity;
   for (const off of [0.05 * dist, 110, -110, 200, -200, 290, -290, 400, -400]) {
     if (Math.abs(off) > 60 && Math.abs(off) > dist * 0.75) continue;
@@ -122,16 +125,18 @@ export function curve(a: Pt, b: Pt, cards: Pt[]): Curve {
     if (off === 0.05 * dist && dx < 0) { c.x += (dy / dist) * off * 4; c.y -= (dx / dist) * off * 4; }
     const p = edge(a, c), q = edge(b, c);
     let hits = 0;
-    for (let i = 1; i < 20; i++) { const m = point(p, c, q, i / 20); for (const o of others) if (over(m, o, 8)) { hits++; break; } }
+    for (let i = 1; i < 20; i++) { const m = point(p, c, q, i / 20); if (m.y < top || m.y > bottom) hits += 3; for (const o of others) if (over(m, o, 8)) { hits++; break; } }
     const cost = hits * 300 + Math.abs(off);
     if (cost < low) { low = cost; best = { p, q, c }; }
   }
   const { p, q, c } = best!;
   let mid = point(p, c, q, 0.5), most = -Infinity;
-  for (const t of [0.5, 0.44, 0.56, 0.38, 0.62, 0.3, 0.7]) {
+  for (const t of [0.5, 0.44, 0.56, 0.38, 0.62, 0.3, 0.7, 0.2, 0.8]) {
     const m = point(p, c, q, t);
     let room = Infinity;
     for (const k of cards) room = Math.min(room, Math.max(Math.abs(k.x - m.x) - CARD_W / 2, Math.abs(k.y - m.y) - CARD_H / 2));
+    // Labels already placed count for more than a card, since text on text cannot be read.
+    for (const l of labels) if (Math.abs(l.x - m.x) < 145 && Math.abs(l.y - m.y) < 62) room -= 400;
     if (room > 30) { mid = m; break; }
     if (room > most + 4) { most = room; mid = m; }
   }

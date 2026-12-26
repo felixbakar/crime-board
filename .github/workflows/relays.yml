@@ -16,4 +16,4 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node scripts/probe-relays.mjs wss://mqtt.eclipseprojects.io:443/mqtt wss://public.mqtthq.com:8084/mqtt
+      - run: node scripts/probe-relays.mjs

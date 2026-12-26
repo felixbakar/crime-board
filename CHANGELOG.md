@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- Threads no longer swing out over the time strip on the tv.
+- Thread labels avoid each other.
+- Long descriptions on cards end with an ellipsis instead of being cut off.
+
 ## 1.0.0
 
 First version.

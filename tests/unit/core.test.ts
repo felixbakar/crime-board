@@ -91,6 +91,15 @@ test('a thread label avoids the cards when it can', () => {
   assert.ok([a, b, c].every((k) => Math.abs(k.x - m.x) > CARD_W / 2 || Math.abs(k.y - m.y) > CARD_H / 2));
 });
 
+test('threads go around other cards and stay on the board', () => {
+  const at = (i: number, j: number) => ({ x: i * 332, y: j * 362 });
+  const all = [0, 1, 2].flatMap((j) => [0, 1, 2, 3, 4].map((i) => at(i, j)));
+  for (const a of all) for (const b of all) if (a !== b) {
+    const n = curve(a, b, all).d.match(/-?[\d.]+/g)!.map(Number), y = (t: number) => (1 - t) ** 2 * n[1] + 2 * t * (1 - t) * n[3] + t * t * n[5];
+    for (let t = 0; t <= 1; t += 0.05) assert.ok(y(t) > -CARD_H / 2 - 45 && y(t) < 724 + CARD_H / 2 + 45, `${n}`);
+  }
+});
+
 test('mqtt packets survive being cut anywhere', () => {
   const big = new Uint8Array(70000).map((_, i) => i % 251);
   const all = [encodePublish('a/ö', big, 7, true), encodePublish('b', new Uint8Array(0), 8, false), encodeSubscribe(['x/+'], 9)];
