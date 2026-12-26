@@ -30,6 +30,13 @@ for (const url of RELAYS) {
     await within(b.subscribe([root + '/+']), 10000, 'subscribe');
     await new Promise((r) => setTimeout(r, 6000));
     console.log('  retained received:', got.join(', ') || 'nothing');
+    // Some relays only hand out retained messages for exact topics.
+    if (!got.length) {
+      t = Date.now();
+      await within(b.subscribe([root + '/300', root + '/60000']), 10000, 'subscribe exact');
+      await new Promise((r) => setTimeout(r, 6000));
+      console.log('  retained with exact topics:', got.join(', ') || 'nothing');
+    }
     // Live delivery between two connections, and removal of retained messages.
     const c = await within(open(url), 15000, 'connect 3');
     got.length = 0; t = Date.now();
